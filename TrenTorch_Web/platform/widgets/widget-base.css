@@ -384,6 +384,127 @@
 	gap: 4px;
 }
 
+.tt-widget[data-widget='math-matrix-multiplication'] {
+	container-type: inline-size;
+	background: var(--background);
+	color: var(--foreground);
+	border-color: var(--border);
+
+	.tt-math-viz {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.viz-stage {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr auto 1fr;
+		align-items: center;
+		gap: 8px;
+		text-align: center;
+		font-size: 18px;
+		font-weight: 600;
+	}
+
+	.viz-stage [role='group'] {
+		min-width: 0;
+		font-size: 13px;
+	}
+
+	.viz-matrix-controls {
+		margin-top: 6px;
+	}
+
+	.viz-matrix-controls > * {
+		text-align: center;
+		padding: 6px 1px;
+		border-radius: 5px;
+		font: 14px/1.4 var(--ide-mono, monospace);
+		overflow-wrap: anywhere;
+	}
+
+	input[type='number'] {
+		appearance: textfield;
+	}
+
+	input::-webkit-inner-spin-button {
+		appearance: none;
+	}
+
+	.viz-matrix-controls span {
+		background: var(--muted);
+		border: 1px solid transparent;
+	}
+
+	.viz-matrix-controls [data-active] {
+		background: color-mix(in srgb, var(--primary) 12%, var(--background));
+		border-color: var(--primary);
+		box-shadow: inset 0 0 0 1px var(--primary);
+		font-weight: 700;
+	}
+
+	.viz-matrix-controls span[data-active],
+	button.wbtn.primary:enabled {
+		background: var(--foreground);
+		color: var(--background);
+		border-color: var(--foreground);
+		box-shadow: none;
+	}
+
+	.ctrl label,
+	.ctrl label b,
+	.readout div,
+	.readout div b {
+		color: var(--foreground);
+	}
+
+	.viz-controls {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		align-items: center;
+	}
+
+	input[type='range'] {
+		accent-color: var(--primary);
+	}
+
+	button.wbtn,
+	.readout {
+		background: var(--secondary);
+		color: var(--foreground);
+		border-color: var(--border);
+	}
+
+	button.wbtn:disabled {
+		cursor: default;
+		color: var(--muted-foreground);
+	}
+
+	:is(input, button):focus-visible {
+		outline: 2px solid var(--foreground);
+		outline-offset: 1px;
+	}
+
+	.readout {
+		grid-column: 1 / -1;
+	}
+
+	.readout div {
+		flex-wrap: wrap;
+		gap: 4px 8px;
+		overflow-wrap: anywhere;
+	}
+
+	@container (max-width: 460px) {
+		.viz-stage,
+		.viz-controls {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.viz-stage {
+			gap: 3px;
+		}
+	}
+}
+
 .tt-widget .viz-probability-controls {
 	display: grid;
 	gap: 4px;

@@ -1,5 +1,6 @@
 import { createActionButton } from '../components/visualizers/ActionButton.js';
 import { createCanvasPlot } from '../components/visualizers/CanvasPlot.js';
+import { setupMatrixMultiplication } from './matrix-multiplication.js';
 import { getWidgetTheme } from './widget-base.js';
 import { createDiagramSvg, svgElement } from '../components/visualizers/DiagramSvg.js';
 import { createSlider } from '../components/visualizers/Slider.js';
@@ -42,7 +43,7 @@ const specs = {
 	],
 	'math-matrix-multiplication': [
 		'matrix',
-		'Step through output cells and see which row and column combine to produce each value.'
+		'Multiply matching entries in row i of A and column j of B. Their sum goes in C[i, j].'
 	],
 	'math-transpose': [
 		'matrix',
@@ -646,13 +647,23 @@ export function mount(root) {
 	stage.className = 'viz-stage';
 	const controls = document.createElement('div');
 	controls.className = 'viz-controls controls';
-	const stats = createStatsPanel();
-	const btnrow = document.createElement('div');
-	btnrow.className = 'btnrow';
 	const captionElement = document.createElement('p');
 	captionElement.className = 'viz-caption';
 	captionElement.textContent = caption;
-	shell.append(heading);
+	shell.append(heading, stage, controls, captionElement);
+	if (id === 'math-matrix-multiplication') {
+		const cleanup = setupMatrixMultiplication(stage, controls);
+		root.classList.add('tt-widget', 'math-visualizer');
+		root.replaceChildren(shell);
+		return () => {
+			cleanup();
+			root.replaceChildren();
+		};
+	}
+
+	const stats = createStatsPanel();
+	const btnrow = document.createElement('div');
+	btnrow.className = 'btnrow';
 	/** @type {Partial<Record<'primary' | 'secondary' | 'n', SliderSettings>>} */
 	const sliderValues = {};
 	const sliderKeys = /** @type {const} */ (['primary', 'secondary', 'n']);
@@ -877,7 +888,6 @@ export function mount(root) {
 
 	controls.append(btnrow);
 	controls.append(stats.element);
-	shell.append(stage, controls, captionElement);
 	root.classList.add('tt-widget', 'math-visualizer');
 	root.replaceChildren(shell);
 
@@ -1005,17 +1015,6 @@ export function mount(root) {
 					{ label: 'trace before rotation', value: number(result.trace) },
 					{ label: 'trace after rotation', value: number(result.trace) },
 					{ label: 'determinant', value: number(result.determinant) }
-				);
-			} else if (id === 'math-matrix-multiplication') {
-				const row = Math.floor(state.step / 3) % 3;
-				const column = state.step % 3;
-				const products = state.matrix[row].map(
-					(value, index) => value * state.matrix[index][column]
-				);
-				message.push(
-					{ label: 'output cell', value: `C[${row + 1}, ${column + 1}]` },
-					{ label: 'partial sum', value: number(products.reduce((sum, value) => sum + value, 0)) },
-					{ label: 'term products', value: products.map((value) => number(value, 1)).join(' + ') }
 				);
 			} else {
 				message.push(
